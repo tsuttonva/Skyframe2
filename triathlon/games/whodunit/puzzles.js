@@ -30,7 +30,7 @@ export const puzzles = [
     why: 'Max, Bea and Theo wore glasses. Bea had a hat on, and Theo wore green.' },
 
   { style: 'where', title: 'Who let the parrot out of the attic?', answer: 'Ivy',
-    setup: 'Four suspects, four places: pool, kitchen, garage and attic. The culprit was in the attic.',
+    setup: 'Each suspect was in a different place: pool, kitchen, garage or attic. Only one person was in each. The culprit was in the attic.',
     scene: { places: ['pool', 'kitchen', 'garage', 'attic'], crime: 'attic' },
     clues: [
       { text: 'Theo was at the pool or in the garage.', ok: p => ['pool', 'garage'].includes(p.Theo) },
@@ -69,10 +69,10 @@ export const puzzles = [
     why: 'Post offices are closed on the Fourth of July.' },
 
   { style: 'where', title: 'Who rang the tower bell?', answer: 'Bea',
-    setup: 'Four suspects, four places: tower, chapel, cellar and stable. The culprit was in the tower.',
+    setup: 'Each suspect was in a different place: tower, chapel, cellar or stable. Only one person was in each. The culprit was in the tower.',
     scene: { places: ['tower', 'chapel', 'cellar', 'stable'], crime: 'tower' },
     clues: [
-      { text: 'Gus and Ivy both came back smelling of horses or covered in cellar dust.', ok: p => ['cellar', 'stable'].includes(p.Gus) && ['cellar', 'stable'].includes(p.Ivy) },
+      { text: 'One of Gus and Ivy was in the cellar. The other was in the stable.', ok: p => ['cellar', 'stable'].includes(p.Gus) && ['cellar', 'stable'].includes(p.Ivy) },
       { text: 'The person in the chapel saw Bea run past the window.', ok: p => p.Bea !== 'chapel' }],
     suspects: [{ name: 'Theo' }, { name: 'Bea' }, { name: 'Ivy' }, { name: 'Gus' }],
     why: "Gus and Ivy fill the cellar and stable. Bea wasn't in the chapel, so Theo was, and Bea was in the tower." },
@@ -96,7 +96,7 @@ export const puzzles = [
     why: 'Max was alone from 2:30 to 2:45. Nobody else had more than five minutes.' },
 
   { style: 'where', title: 'Who took the ring from the study?', answer: 'Gus',
-    setup: 'Four suspects, four places: kitchen, study, garage and garden. The culprit was in the study.',
+    setup: 'Each suspect was in a different place: kitchen, study, garage or garden. Only one person was in each. The culprit was in the study.',
     scene: { places: ['kitchen', 'study', 'garage', 'garden'], crime: 'study' },
     clues: [
       { text: 'Bea was in the garage or the garden.', ok: p => ['garage', 'garden'].includes(p.Bea) },

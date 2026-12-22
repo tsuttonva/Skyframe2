@@ -11,9 +11,9 @@ export default {
   id: 'grid', name: 'The Grid', short: 'Grid', color: '#2447d8',
   css: new URL('./grid.css', import.meta.url).href,
   rules: [
-    'Place six tiles. Every row and every column shares a hidden link.',
+    'Place six tiles. Every row and every column shares a theme.',
     'Tap a tile, then a square. Tap a placed tile to pick it up.',
-    `Each misplaced tile costs ${WRONG} seconds. A hint costs ${HINT}.`,
+    `Moving tiles is free. When you tap Check, each tile in the wrong spot adds ${WRONG} seconds. A hint adds ${HINT}.`,
   ],
   pick: day => puzzles[(day - 1) % puzzles.length],
 
