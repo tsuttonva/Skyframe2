@@ -11,7 +11,7 @@ export default {
   id: 'grid', name: 'The Grid', short: 'Grid', color: '#2447d8',
   css: new URL('./grid.css', import.meta.url).href,
   rules: [
-    'Place six tiles. Every row and every column shares a theme.',
+    'Three tiles are already placed. Add the other six. Every row and every column shares a theme.',
     'Tap a tile, then a square. Tap a placed tile to pick it up.',
     `Moving tiles is free. When you tap Check, each tile in the wrong spot adds ${WRONG} seconds. A hint adds ${HINT}.`,
   ],
@@ -44,7 +44,7 @@ export default {
       s.locked = [...STARTERS, ...open.filter(c => s.board[c] === c)];
       s.near = []; s.far = []; held = null;
       for (const c of wrong) { const t = s.board[c]; (row(t) === row(c) || col(t) === col(c) ? s.near : s.far).push(t); }
-      s.msg = wrong.length ? `${wrong.length} misplaced. Yellow means right row or right column.` : '';
+      s.msg = wrong.length ? `${wrong.length} misplaced. Yellow: right row or column. Gray: neither.` : '';
       if (wrong.length) ctx.penalty(wrong.length * WRONG);
       commit();
       if (solved()) ctx.done();
@@ -68,7 +68,7 @@ export default {
             el('div.rowhead', null, head(r)),
             line(r).map(c => {
               const t = s.board[c], locked = s.locked.includes(c);
-              return el('button.cell' + (locked ? (STARTERS.includes(c) ? '.start' : '.right') : t === null ? '.empty' : mark(t)) + (t !== null && held === t ? '.held' : '') + long(t),
+              return el('button.cell' + (locked ? '.right' : t === null ? '.empty' : mark(t)) + (t !== null && held === t ? '.held' : '') + long(t),
                 { onclick: () => tapCell(c), disabled: locked, 'aria-label': `Row ${r + 1}, column ${col(c) + 1}: ${t === null ? 'empty' : p.tiles[t]}` },
                 t === null ? '' : p.tiles[t]);
             })])),
