@@ -1,0 +1,3 @@
+{ "name": "Mental Triathlon", "short_name": "Triathlon", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#ffc629", "theme_color": "#ffc629",
+  "icons": [{ "src": "icons/icon.png", "sizes": "512x512", "type": "image/png" }] }

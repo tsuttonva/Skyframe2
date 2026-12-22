@@ -26,12 +26,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble combined site (SkyFrame at /, HoofCast at /hoofcast)
+      - name: Assemble combined site (SkyFrame at /, HoofCast at /hoofcast, Mental Triathlon at /triathlon)
         run: |
           mkdir -p dist
           cp -r web/. dist/
           mkdir -p dist/hoofcast
           cp -r hoofcast/. dist/hoofcast/
+          mkdir -p dist/triathlon
+          cp -r triathlon/. dist/triathlon/
+          rm -r dist/triathlon/tests dist/triathlon/package.json dist/triathlon/README.md
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
