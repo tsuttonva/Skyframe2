@@ -29,6 +29,7 @@ for (const w of crimes) {
   const names = w.suspects.map(s => s.name);
   let found = [w.answer];
   if (w.style === 'faces') found = w.suspects.filter(s => w.clues.every(c => c.ok(s.look))).map(s => s.name);
+  if (w.style === 'where') assert.match(w.setup, /Only one person was in each/, `${w.title} must state the rule`);
   if (w.style === 'where') found = [...new Set(perms(w.scene.places).map(p => Object.fromEntries(names.map((n, i) => [n, p[i]])))
     .filter(p => w.clues.every(c => c.ok(p))).map(p => names.find(n => p[n] === w.scene.crime)))];
   if (w.style === 'case') found = names.filter(n => !w.clues.some(c => c.cuts.includes(n)));
