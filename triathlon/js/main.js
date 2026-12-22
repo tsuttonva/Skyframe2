@@ -6,18 +6,28 @@ import { shareText, shareResult, sharePicture, drawCard, copy } from './share.js
 import { face } from './cast.js';
 
 const app = document.getElementById('app');
-const games = (await Promise.all(config.legs.map(id => import(`../games/${id}/game.js`)))).map(m => m.default);
-await Promise.all(games.map(g => new Promise(done => {
-  const l = el('link', { rel: 'stylesheet', href: g.css, onload: done, onerror: done });
-  document.head.append(l);
-})));
+const loaded = {};
+async function load(ids) {
+  return Promise.all(ids.map(id => loaded[id] || (loaded[id] = import(`../games/${id}/game.js`).then(({ default: g }) =>
+    new Promise(done => {
+      document.head.append(el('link', { rel: 'stylesheet', href: g.css, onload: () => done(g), onerror: () => done(g) }));
+    })))));
+}
+// What a tester picked ('legs' or 'day') lasts until the tab is closed.
+const chosen = {
+  get(what) { try { return JSON.parse(sessionStorage.getItem(`${config.storagePrefix}.test.${what}`)); } catch { return null; } },
+  set(what, v) { try { sessionStorage.setItem(`${config.storagePrefix}.test.${what}`, JSON.stringify(v)); } catch { /* fine */ } },
+};
+const startingLegs = () => load((location.hash === '#test' && chosen.get('legs')) || config.legs);
+let games = await startingLegs();
 
 // #test opens the tester tools: any day, replay allowed, kept apart from real results.
 let testing = location.hash === '#test';
 let store, day, ticker;
 function open(d) {
   store = createStore(config.storagePrefix + (testing ? '.test' : ''));
-  day = d || dayNumber(config.firstDay);
+  if (testing && d) chosen.set('day', d);
+  day = d || (testing && chosen.get('day')) || dayNumber(config.firstDay);
   route();
 }
 
@@ -47,15 +57,15 @@ function show(color, ...kids) {
 function home() {
   const s = stats(store.history(), day);
   const order = games.length === 3 ? [1, 0, 2] : games.map((_, i) => i); // tallest step in the middle
-  const who = ['Uma', 'Gus', 'Ivy'];
-  const looks = [{ hat: true, coat: 'red' }, { glasses: true, coat: 'yellow' }, { coat: 'green' }];
+  const who = ['Uma', 'Gus', 'Ivy', 'Max'];
+  const looks = [{ hat: true, coat: 'red' }, { glasses: true, coat: 'yellow' }, { coat: 'green' }, { coat: 'blue' }];
   show('',
     el('main.home', null,
       el('header', null,
         el('h1', null, config.name),
-        el('p', null, `${games.length} quick puzzles, one clock. Fastest time wins the day.`)),
-      el('div.podium', { 'aria-hidden': 'true' }, order.map((g, i) => el('div.step', { style: `--c:${games[g].color};--h:${[84, 116, 60][[1, 0, 2].indexOf(g)] || 70}` },
-        svg(face(who[g % 3], looks[g % 3])), el('b', null, String(g + 1)), el('span', null, games[g].short)))),
+        el('p', null, `${games.length} quick ${games.length === 1 ? 'puzzle' : 'puzzles'}, one clock. Fastest time wins the day.`)),
+      el('div.podium', { 'aria-hidden': 'true' }, order.map((g, i) => el('div.step', { style: `--c:${games[g].color};--h:${[116, 84, 60, 40][g] || 40}` },
+        svg(face(who[g % 4], looks[g % 4])), el('b', null, String(g + 1)), el('span', null, games[g].short)))),
       el('div.cta', null,
         el('button.big', { id: 'start', onclick: () => intro(0) }, `Play puzzle ${day}`),
         el('p', null, s.played ? `Streak ${s.streak} · Best time ${clock(s.best)}` : 'You get one run a day, so make it count.')),
@@ -164,8 +174,17 @@ function testTools() {
   if (!testing) return null;
   const pick = el('select', { id: 'test-day', onchange: e => open(Number(e.target.value)) },
     Array.from({ length: 14 }, (_, i) => el('option', { value: i + 1, selected: i + 1 === day }, `Puzzle ${i + 1}`)));
+  const names = { grid: 'Grid', lineup: 'Lineup', whodunit: 'Whodunit', crossword: 'Crossword' };
+  const ids = games.map(g => g.id);
+  const choose = async (id, on) => {
+    const all = [...config.legs, ...config.bench], next = all.filter(x => (x === id ? on : ids.includes(x)));
+    if (next.length) { chosen.set('legs', next); games = await load(next); }
+    route();
+  };
   return el('aside.tools', null, el('b', null, 'Tester tools'), pick,
-    el('button.plain', { id: 'test-replay', onclick: () => { store.clearRun(day); route(); } }, 'Replay'));
+    el('button.plain', { id: 'test-replay', onclick: () => { store.clearRun(day); route(); } }, 'Replay'),
+    [...config.legs, ...config.bench].map(id => el('label', null,
+      el('input', { type: 'checkbox', id: `test-${id}`, checked: ids.includes(id), onchange: e => choose(id, e.target.checked) }), names[id] || id)));
 }
 
 // A phone tab can stay open for days: move on to the new puzzle, but never mid-race.
@@ -176,7 +195,11 @@ document.addEventListener('visibilitychange', () => {
 });
 // Same game open in two tabs: follow the one being played.
 addEventListener('storage', e => { if (e.key === store.runKey(day)) route(); });
-addEventListener('hashchange', () => { testing = location.hash === '#test'; open(); });
+addEventListener('hashchange', async () => {
+  testing = location.hash === '#test';
+  games = await startingLegs();
+  open();
+});
 
 open();
 if (self === top && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
