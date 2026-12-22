@@ -8,3 +8,4 @@
 .lineup .pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .lineup .item { background: #ffc629; color: #1c1a17; font-weight: 700; padding: 10px 14px; font-size: 16px; }
 .lineup .msg { min-height: 24px; margin: 10px 0; }
+.lineup .placed { visibility: hidden; }

@@ -39,8 +39,9 @@ export default {
           : v === null ? el('div.slot.empty', null, String(at + 1))
           : el('button.slot', { onclick: () => remove(at), 'aria-label': `Remove ${names[v]} from place ${at + 1}` }, names[v])))),
         el('p.end', null, p.to),
-        solved() ? '' : el('div.pool', null, p.shuffled.map(n => names.indexOf(n)).filter(i => !s.slots.includes(i))
-          .map(i => el('button.item', { onclick: () => add(i) }, names[i]))),
+        solved() ? '' : el('div.pool', null, p.shuffled.map(n => names.indexOf(n))
+          // A placed item leaves a gap, so the others never move under the player's thumb.
+          .map(i => el('button.item' + (s.slots.includes(i) ? '.placed' : ''), { onclick: () => add(i), disabled: s.slots.includes(i) }, names[i]))),
         solved() ? '' : el('p.msg', { 'aria-live': 'polite' }, s.msg),
         solved() ? '' : el('button.big', { onclick: check, disabled: s.slots.includes(null) }, 'Check'));
     }
