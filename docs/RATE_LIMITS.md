@@ -60,6 +60,9 @@ hurt:
   [Workers Limits](https://developers.cloudflare.com/workers/platform/limits/),
   [Subrequests changelog](https://developers.cloudflare.com/changelog/post/2026-02-11-subrequests-limit/)
 - The 6-simultaneous-outgoing-connections limit is the same on both tiers.
+- The free plan's 100,000 requests/day is per account, not per Worker. The
+  daily puzzle game (its own repository) runs a Worker on this same account,
+  so its leaderboard calls use the same allowance.
 
 **Unofficial / community notes**
 - Cloudflare Community reports Workers occasionally hitting an edge-level
@@ -384,21 +387,3 @@ hurt:
 - Small best-effort community service with no formal SLA -- "no published
   limit" isn't a guarantee. No specific incident reports found; keep
   basic error handling regardless of the lack of a stated cap.
-
-## Cloudflare Durable Objects (the puzzle game's leaderboard, `triathlon/`)
-
-Free plan, checked December 2026
-(https://developers.cloudflare.com/durable-objects/platform/pricing/):
-100,000 requests/day, 5 million rows read/day, 100,000 rows written/day,
-5 GB stored. The game's Worker is separate from SkyFrame's but is on the
-same account, so its `/api/*` calls share the account's daily Workers
-request allowance. Its pages and pictures are static assets and don't run
-the Worker.
-
-The game also uses Workers rate limiting bindings (`[[ratelimits]]` in
-`triathlon/wrangler.toml`): the period can only be 10 or 60 seconds, counts
-are kept per Cloudflare location, and they are approximate, so some extra
-requests get through. Bindings with the same `namespace_id` share counts
-across the whole account; the game uses 4101 and 4102. Needs wrangler 4.36+.
-Refused requests still count toward the daily Workers allowance.
-[Rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)

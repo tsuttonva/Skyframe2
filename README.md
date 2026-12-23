@@ -18,8 +18,6 @@ This repo also hosts **HoofCast**, a horse-riding-conditions PWA — see
   hard monthly cost cap.
 - `hoofcast/` — HoofCast's frontend, a self-contained static PWA (no
   backend/Worker needed — see below).
-- `triathlon/` — Mental Triathlon, a daily puzzle game prototype. Fully
-  self-contained; see [`triathlon/README.md`](triathlon/README.md).
 - `scripts/check-syntax.js` — a pre-ship gate that verifies an app's
   `index.html` contains no ES2020+ syntax, to keep it working on old iOS
   Safari (12.5.x). Run against both apps in CI (`.github/workflows/ci.yml`).
@@ -34,8 +32,7 @@ This repo also hosts **HoofCast**, a horse-riding-conditions PWA — see
 - `.github/workflows/ci.yml` — runs the `check-syntax.js` compatibility gate
   against both `web/index.html` and `hoofcast/index.html` on every push/PR.
 - `.github/workflows/pages.yml` — deploys a combined static site to GitHub
-  Pages on every push: SkyFrame at `/`, HoofCast at `/hoofcast/`,
-  Mental Triathlon at `/triathlon/`.
+  Pages on every push: SkyFrame at `/`, HoofCast at `/hoofcast/`.
 - `.github/workflows/worker-deploy.yml` — deploys the SkyFrame Cloudflare
   Worker whenever `worker/**` changes.
 

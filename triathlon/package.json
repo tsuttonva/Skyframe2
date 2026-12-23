@@ -1,1 +1,0 @@
-{ "name": "mental-triathlon", "private": true, "type": "module", "scripts": { "test": "node tests/validate.js" } }
