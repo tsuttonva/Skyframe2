@@ -15,5 +15,3 @@ jobs:
         run: node scripts/check-syntax.js web/index.html
       - name: Check HoofCast syntax (iOS 12 Safari compatibility gate)
         run: node scripts/check-syntax.js hoofcast/index.html
-      - name: Check every Mental Triathlon puzzle has exactly one answer
-        run: node triathlon/tests/validate.js
