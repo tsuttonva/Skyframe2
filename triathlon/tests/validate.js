@@ -6,6 +6,7 @@ import { puzzles as crimes } from '../games/whodunit/puzzles.js';
 import { puzzles as crosswords } from '../games/crossword/puzzles.js';
 import { layout } from '../games/crossword/game.js';
 import { dayNumber, clock, legMs } from '../js/time.js';
+import { readFinish, readInitials } from '../server/rules.js';
 import { stats } from '../js/store.js';
 
 const perms = a => (a.length ? a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])) : [[]]);
@@ -68,4 +69,12 @@ assert.equal(legMs({ start: 0, end: 61900, penalty: 10000 }), 71000);
 const h = Object.fromEntries([1, 2, 4, 7, 8].map(d => [d, { totalMs: d * 1000 }]));
 assert.equal(stats(h, 8).streak, 2); // two missed days end it
 assert.equal(stats({ 1: h[1], 2: h[2], 4: h[4] }, 5).streak, 3); // one is forgiven
+const games = ['grid', 'lineup', 'crossword'], id = 'a'.repeat(32), legs = { grid: 40, lineup: 20, crossword: 39 };
+const read = b => readFinish({ id, day: 5, legs, ...b }, { games, today: 5 });
+assert.equal(read({}).total, 99);
+assert.equal(read({ legs: { crossword: 39, lineup: 20, grid: 40 } }).board, read({}).board);
+assert.notEqual(read({ test: true }).board, read({}).board);
+for (const bad of [{ day: 7 }, { day: 0 }, { id: 'x' }, { legs: {} }, { legs: { hack: 9 } }, { legs: { grid: 1 } }, { legs: { grid: '40' } }, { legs: { grid: 4.5 } }]) assert.equal(read(bad), null);
+assert.equal(readInitials('TOM'), 'TOM');
+for (const bad of ['tom', 'TO', 'TOMS', '<b>', 'KKK', null]) assert.equal(readInitials(bad), null);
 console.log(`OK: ${grids.length} grids, ${lineups.length} lineups, ${crimes.length} whodunits, ${crosswords.length} crosswords`);

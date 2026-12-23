@@ -1,13 +1,14 @@
 # Mental Triathlon (working title)
 
 A daily phone game: three quick puzzles, one clock, lowest time wins the day.
-Prototype. Plain HTML, CSS and JavaScript modules, with no build step, no
-backend and no accounts. Nothing here depends on the rest of this repo, so the
+Prototype. Plain HTML, CSS and JavaScript modules with no build step and no
+accounts, plus one small Cloudflare Worker for the daily leaderboard. Nothing here depends on the rest of this repo, so the
 folder can move to its own repo and domain as is.
 
 ## Run and check
 
-    python3 -m http.server      # from this folder, then open localhost:8000
+    python3 -m http.server      # the game alone, at localhost:8000
+    npx wrangler dev            # the game with its leaderboard, at localhost:8787
     npm test                    # proves every puzzle has exactly one answer
 
 Add `#test` to the address for tester tools: jump to any puzzle and replay it.
@@ -18,6 +19,8 @@ Test runs are stored apart from real ones.
 - `js/config.js`: name, start date, public address and **which games, in what order**
 - `js/main.js`: the race itself (screens, clock, results). Knows nothing about any one game
 - `js/store.js`: the only code that touches saved data
+- `js/board.js`: the leaderboard, initials and averages on the results page
+- `server/`: the Worker. `rules.js` decides what it accepts
 - `js/share.js`, `js/time.js`, `js/cast.js`, `js/dom.js`: helpers
 - `games/<id>/`: one folder per game, with its code, styles and puzzles. Games never import each other
 
@@ -44,18 +47,41 @@ export default {
 null), `ctx.save(state)` (plain JSON, call after every move so a reload resumes),
 `ctx.penalty(seconds)` and `ctx.done()`.
 
-The Crossword is built but benched: it is listed under `bench` in `js/config.js`,
+The Whodunit is built but benched: it is listed under `bench` in `js/config.js`,
 and the `#test` tools can add it to a run. Move it to `legs` to make it part of
 the daily race.
 
 To retire one style of mystery, remove it from `styles` in `games/whodunit/game.js`.
+
+## Leaderboard
+
+`npx wrangler deploy` puts the game and the leaderboard on one Cloudflare
+address. `wrangler.toml` creates everything it needs; there is no database to
+set up first. On a plain file host such as GitHub Pages there is no server, so
+the leaderboard hides itself and the rest of the game works as usual.
+
+- Lowest total wins. Ties go to whoever's result reached the server first.
+- Top five at the moment they finish may enter three initials, once. A short
+  list of rude ones is refused (`server/rules.js`).
+- Averages count every finished run, with each game capped at 10 minutes so a
+  phone left open can't distort them.
+- Each day is its own board, by puzzle number. Changing the games starts a new
+  board, so different races are never compared. `#test` runs have separate boards.
+- Stored per run: a random id, seconds per game, and initials. Nothing else.
+- **Times come from the browser, so they can be faked.** Fine among friends.
+  Before a public launch, time the runs on the server and limit submissions.
+- Cloudflare's free plan allows 100,000 requests, 5 million rows read and
+  100,000 rows written a day (checked December 2026). Each results view reads
+  that day's runs a few times over, so past roughly a thousand players a day,
+  store running averages instead.
+  [Limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)
 
 ## Good to know
 
 - There are 14 days of puzzles, then they repeat. `#1` is the date in `config.js`.
 - One run per browser per day. Private windows and other browsers get round it,
   and answers can be read in the source. Fixing either needs a server.
-- Changing a leg partway through a day makes that day's finished players play the new leg.
+- Changing the games partway through a day leaves finished players' results alone.
 - `sw.js` is network first. It is also needed because SkyFrame's cache-first
   service worker, on the same site, would otherwise serve testers old versions.
 

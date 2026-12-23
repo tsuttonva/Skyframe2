@@ -4,6 +4,7 @@ import { dayNumber, msToMidnight, clock, legMs } from './time.js';
 import { createStore, stats } from './store.js';
 import { shareText, shareResult, sharePicture, drawCard, copy } from './share.js';
 import { face } from './cast.js';
+import { leaderboard, seconds } from './board.js';
 
 const app = document.getElementById('app');
 const loaded = {};
@@ -24,10 +25,13 @@ let games = await startingLegs();
 // #test opens the tester tools: any day, replay allowed, kept apart from real results.
 let testing = location.hash === '#test';
 let store, day, ticker;
-function open(d) {
+async function open(d) {
   store = createStore(config.storagePrefix + (testing ? '.test' : ''));
   if (testing && d) chosen.set('day', d);
   day = d || (testing && chosen.get('day')) || dayNumber(config.firstDay);
+  // If the line-up changed today, players who already ran the old one keep their result.
+  const ran = Object.keys(store.run(day).legs);
+  if (!testing) games = await load(ran.length >= config.legs.length ? ran : config.legs);
   route();
 }
 
@@ -83,9 +87,12 @@ function intro(i) {
     testTools()));
 }
 
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+
 function begin(i) {
   const run = store.run(day), g = games[i];
   if (!legOf(run, g)) {
+    run.id = run.id || newId(); // random, says nothing about the player
     run.legs[g.id] = { start: Date.now(), end: null, penalty: 0, state: null };
     store.saveRun(run);
   }
@@ -151,10 +158,24 @@ function results(run) {
       el('img', { src: c.toDataURL('image/png'), alt: `Finished in ${clock(r.totalMs)}` }));
     pic.scrollIntoView({ block: 'start' });
   };
+  if (!run.id) { run.id = newId(); store.saveRun(run); }
+  const mine = r.totalMs / 1000, verdict = el('p.verdict', { 'aria-live': 'polite' }, `You finished in ${seconds(mine)}.`);
+  const avg = Object.fromEntries(games.map(g => [g.id, el('small')]));
+  const board = leaderboard({
+    api: config.api, last: store.initials(), saveLast: v => store.saveInitials(v),
+    run: { id: run.id, day, test: testing, legs: Object.fromEntries(r.legs.map(l => [l.id, l.ms / 1000])) },
+    onData(d) {
+      verdict.textContent = d.players > 1
+        ? `You finished in ${seconds(mine)}. The average for the day is ${seconds(d.average)}.`
+        : `You finished in ${seconds(mine)}. You're the first one done today!`;
+      for (const l of r.legs) avg[l.id].textContent = d.players > 1 ? `You: ${l.ms / 1000} sec. Average: ${d.averages[l.id]} sec` : '';
+    },
+  });
   show('', el('main.results', null,
-    el('header', null, el('p', null, `${config.name} #${day}`), el('h1.total', null, clock(r.totalMs))),
+    el('header', null, el('p', null, `${config.name} #${day}`), el('h1.total', null, clock(r.totalMs)), verdict),
+    board,
     el('ol.legs', null, r.legs.map((l, i) => el('li', { style: `--c:${games[i].color}` },
-      el('span', null, l.name, l.penaltyMs ? el('small', null, `includes ${l.penaltyMs / 1000}s penalty`) : el('small', null, 'no penalties')),
+      el('span', null, l.name, l.penaltyMs ? el('small', null, `includes ${l.penaltyMs / 1000}s penalty`) : el('small', null, 'no penalties'), avg[l.id]),
       el('b', null, clock(l.ms))))),
     el('div.actions', null,
       el('button.big', { id: 'share', onclick: share }, 'Share my time'),

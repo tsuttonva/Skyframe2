@@ -34,7 +34,7 @@ jobs:
           cp -r hoofcast/. dist/hoofcast/
           mkdir -p dist/triathlon
           cp -r triathlon/. dist/triathlon/
-          rm -r dist/triathlon/tests dist/triathlon/package.json dist/triathlon/README.md
+          rm -r dist/triathlon/server dist/triathlon/wrangler.toml dist/triathlon/.assetsignore dist/triathlon/.gitignore dist/triathlon/tests dist/triathlon/package.json dist/triathlon/README.md
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
