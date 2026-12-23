@@ -1,0 +1,32 @@
+name: Deploy daily puzzle game
+
+# Puts triathlon/ (game + leaderboard) on Cloudflare as its own Worker,
+# separate from SkyFrame's. Uses the same account secrets.
+on:
+  push:
+    branches: [claude/cross-platform-app-build-vtwr2l]
+    paths:
+      - 'triathlon/**'
+      - '.github/workflows/game-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node triathlon/tests/validate.js
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: triathlon
+          wranglerVersion: "4"
+          command: deploy

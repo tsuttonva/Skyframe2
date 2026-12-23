@@ -384,3 +384,13 @@ hurt:
 - Small best-effort community service with no formal SLA -- "no published
   limit" isn't a guarantee. No specific incident reports found; keep
   basic error handling regardless of the lack of a stated cap.
+
+## Cloudflare Durable Objects (the puzzle game's leaderboard, `triathlon/`)
+
+Free plan, checked December 2026
+(https://developers.cloudflare.com/durable-objects/platform/pricing/):
+100,000 requests/day, 5 million rows read/day, 100,000 rows written/day,
+5 GB stored. The game's Worker is separate from SkyFrame's but is on the
+same account, so its `/api/*` calls share the account's daily Workers
+request allowance. Its pages and pictures are static assets and don't run
+the Worker.

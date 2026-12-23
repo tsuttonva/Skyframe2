@@ -58,7 +58,8 @@ To retire one style of mystery, remove it from `styles` in `games/whodunit/game.
 
 ## Leaderboard
 
-`npx wrangler deploy` puts the game and the leaderboard on one Cloudflare
+`.github/workflows/game-deploy.yml` deploys on every merge that changes this
+folder. By hand, `npx wrangler deploy` puts the game and the leaderboard on one Cloudflare
 address. `wrangler.toml` creates everything it needs; there is no database to
 set up first. On a plain file host such as GitHub Pages there is no server, so
 the leaderboard hides itself and the rest of the game works as usual.
