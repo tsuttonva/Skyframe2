@@ -1,5 +1,6 @@
 import { el } from '../../js/dom.js';
 import { puzzles } from './puzzles.js';
+import { puzzles as practice } from './practice.js';
 
 const STARTERS = [0, 1, 5]; // two in one row, one elsewhere: fixes what is a row, a column, and their order
 const WRONG = 10, HINT = 15;
@@ -15,7 +16,7 @@ export default {
     'Tap a tile, then a square. Tap a placed tile to pick it up.',
     `Moving tiles is free. When you tap Check, each tile in the wrong spot adds ${WRONG} seconds. A hint adds ${HINT}.`,
   ],
-  pick: day => puzzles[(day - 1) % puzzles.length],
+  pick(day, testing) { const set = testing ? practice : puzzles; return set[(day - 1) % set.length]; },
 
   // Tiles are known by the square they belong in, 0-8.
   mount(root, p, ctx) {

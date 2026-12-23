@@ -1,13 +1,19 @@
 // Proves every puzzle is well formed and has exactly one answer. Run: npm test
 import assert from 'node:assert/strict';
-import { puzzles as grids } from '../games/grid/puzzles.js';
-import { puzzles as lineups } from '../games/lineup/puzzles.js';
+import { puzzles as dailyGrids } from '../games/grid/puzzles.js';
+import { puzzles as testGrids } from '../games/grid/practice.js';
+import { puzzles as dailyLineups } from '../games/lineup/puzzles.js';
+import { puzzles as testLineups } from '../games/lineup/practice.js';
 import { puzzles as crimes } from '../games/whodunit/puzzles.js';
-import { puzzles as crosswords } from '../games/crossword/puzzles.js';
+import { puzzles as dailyCrosswords } from '../games/crossword/puzzles.js';
+import { puzzles as testCrosswords } from '../games/crossword/practice.js';
 import { layout } from '../games/crossword/game.js';
 import { dayNumber, clock, legMs } from '../js/time.js';
+import { readFinish, readInitials, connection } from '../server/rules.js';
+import { pack, allBreeds } from '../js/dogs.js';
 import { stats } from '../js/store.js';
 
+const grids = [...dailyGrids, ...testGrids], lineups = [...dailyLineups, ...testLineups], crosswords = [...dailyCrosswords, ...testCrosswords];
 const perms = a => (a.length ? a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])) : [[]]);
 const same = (a, b, m) => assert.deepEqual([...a].sort(), [...b].sort(), m);
 const open = [2, 3, 4, 6, 7, 8];
@@ -59,6 +65,9 @@ for (const p of crosswords) {
   line(rows, cols, (a, b) => `${a},${b}`); line(cols, rows, (a, b) => `${b},${a}`);
   same(runs, words.map(w => w.answer), `${name} stray letters`);
 }
+assert.equal(dayNumber([2026, 12, 24], new Date(2026, 11, 23, 23, 59)), 0);
+for (let d = 1; d < 9; d++) assert.equal(new Set(pack(d, 4)).size, 4);
+assert.equal(new Set([1, 2, 3, 4, 5].flatMap(d => pack(d))).size, allBreeds.length);
 const first = [2026, 12, 22];
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 0, 1)), 1);
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 23, 59)), 1);
@@ -68,4 +77,17 @@ assert.equal(legMs({ start: 0, end: 61900, penalty: 10000 }), 71000);
 const h = Object.fromEntries([1, 2, 4, 7, 8].map(d => [d, { totalMs: d * 1000 }]));
 assert.equal(stats(h, 8).streak, 2); // two missed days end it
 assert.equal(stats({ 1: h[1], 2: h[2], 4: h[4] }, 5).streak, 3); // one is forgiven
+const games = ['grid', 'lineup', 'crossword'], id = 'a'.repeat(32), legs = { grid: 40, lineup: 20, crossword: 39 };
+const read = b => readFinish({ id, day: 5, legs, ...b }, { games, today: 5 });
+assert.equal(read({}).total, 99);
+assert.equal(read({ legs: { crossword: 39, lineup: 20, grid: 40 } }).board, read({}).board);
+assert.notEqual(read({ test: true }).board, read({}).board);
+for (const bad of [{ day: 7 }, { day: 0 }, { id: 'x' }, { legs: {} }, { legs: { hack: 9 } }, { legs: { grid: 1 } }, { legs: { grid: '40' } }, { legs: { grid: 4.5 } }]) assert.equal(read(bad), null);
+assert.equal(connection('203.0.113.9'), '203.0.113.9');
+assert.equal(connection('::ffff:203.0.113.9'), '203.0.113.9');
+assert.equal(connection('2001:0db8:1:2:aaaa::1'), connection('2001:db8:1:2:bbbb:1:2:3'));
+assert.equal(connection('2001:db8::1'), '2001:db8:0:0');
+assert.notEqual(connection('2001:db8:1:3::1'), connection('2001:db8:1:2::1'));
+assert.equal(readInitials('TOM'), 'TOM');
+for (const bad of ['tom', 'TO', 'TOMS', '<b>', 'KKK', null]) assert.equal(readInitials(bad), null);
 console.log(`OK: ${grids.length} grids, ${lineups.length} lineups, ${crimes.length} whodunits, ${crosswords.length} crosswords`);

@@ -2,9 +2,10 @@ const DAY = 864e5;
 const stamp = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 
 // Puzzle number for a local calendar date: new puzzle at local midnight.
+// Zero or less means the game hasn't launched yet.
 export function dayNumber(firstDay, now = new Date()) {
   const [y, m, d] = firstDay;
-  return Math.max(1, Math.round((stamp(now) - Date.UTC(y, m - 1, d)) / DAY) + 1);
+  return Math.round((stamp(now) - Date.UTC(y, m - 1, d)) / DAY) + 1;
 }
 export function msToMidnight(now = new Date()) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;

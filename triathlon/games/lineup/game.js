@@ -1,5 +1,6 @@
 import { el } from '../../js/dom.js';
 import { puzzles } from './puzzles.js';
+import { puzzles as practice } from './practice.js';
 
 const WRONG = 10;
 
@@ -11,7 +12,7 @@ export default {
     'Tap them in order, first to last. Tap one in the list to take it back.',
     `Each wrong check costs ${WRONG} seconds. Correct ones lock in.`,
   ],
-  pick: day => puzzles[(day - 1) % puzzles.length],
+  pick(day, testing) { const set = testing ? practice : puzzles; return set[(day - 1) % set.length]; },
 
   // Items are known by their correct position, 0-4.
   mount(root, p, ctx) {

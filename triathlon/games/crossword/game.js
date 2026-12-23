@@ -1,5 +1,6 @@
 import { el } from '../../js/dom.js';
 import { puzzles } from './puzzles.js';
+import { puzzles as practice } from './practice.js';
 
 const WRONG = 5, REVEAL = 10;
 const key = (r, c) => `${r},${c}`;
@@ -29,7 +30,7 @@ export default {
     'Tap a square and type. Tap it again to switch between across and down.',
     `Typing is free. When you tap Check, each wrong letter adds ${WRONG} seconds. Revealing a letter adds ${REVEAL}.`,
   ],
-  pick: day => puzzles[(day - 1) % puzzles.length],
+  pick(day, testing) { const set = testing ? practice : puzzles; return set[(day - 1) % set.length]; },
 
   mount(root, p, ctx) {
     const { words, right, rows, cols, no } = layout(p);

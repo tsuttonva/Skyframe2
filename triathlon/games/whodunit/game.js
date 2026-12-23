@@ -1,5 +1,5 @@
 import { el, svg } from '../../js/dom.js';
-import { face } from '../../js/cast.js';
+import { dog } from '../../js/dogs.js';
 import { puzzles } from './puzzles.js';
 
 const WRONG = 30;
@@ -7,8 +7,9 @@ const WRONG = 30;
 const styles = ['faces', 'where', 'timeline', 'alibi', 'case'];
 const live = puzzles.filter(p => styles.includes(p.style));
 
+const breeds = { Uma: 'poodle', Max: 'corgi', Bea: 'beagle', Gus: 'basset', Ivy: 'husky', Theo: 'doberman' };
 const time = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-const traits = l => [l.hat ? 'Hat' : 'No hat', l.glasses ? 'Glasses' : 'No glasses', `${l.coat[0].toUpperCase()}${l.coat.slice(1)} coat`];
+const traits = l => [l.hat ? 'Hat' : 'No hat', l.glasses ? 'Glasses' : 'No glasses', `${l.bandana[0].toUpperCase()}${l.bandana.slice(1)} bandana`];
 
 export default {
   id: 'whodunit', name: 'The Whodunit', short: 'Whodunit', color: '#0c6156',
@@ -33,7 +34,7 @@ export default {
       const n = q.name, cleared = s.cleared.includes(n), out = cleared || s.out.includes(n), guilty = s.solved && n === p.answer;
       return el('li.suspect' + (q.quote || q.facts ? '.talks' : '') + (guilty ? '.guilty' : (out && !s.solved) ? '.out' : ''), null,
         el('button.who', { onclick: () => toggle(n), disabled: cleared || s.solved, 'aria-pressed': String(out), 'aria-label': `Cross off ${n}` },
-          svg(face(n, q.look || p.dress?.[n])),
+          svg(dog(breeds[n], q.look || { bandana: 'yellow' })),
           el('span', null, el('b', null, n),
             q.look && traits(q.look).map(t => el('small', null, t)),
             q.facts && q.facts.map(f => el('small', null, f)),

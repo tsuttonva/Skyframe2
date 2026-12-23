@@ -5,7 +5,7 @@
 //   timeline: culprit is the only one alone for span.alone minutes
 //   case:     clue.cuts         who this clue rules out
 //   alibi:    a judgement call, so a person has to check it
-const look = (hat, glasses, coat) => ({ hat, glasses, coat });
+const look = (hat, glasses, bandana) => ({ hat, glasses, bandana });
 const at = (h, m) => h * 60 + m;
 
 export const puzzles = [
@@ -22,7 +22,7 @@ export const puzzles = [
     clues: [
       { text: 'They had glasses on.', ok: l => l.glasses },
       { text: "They weren't wearing a hat.", ok: l => !l.hat },
-      { text: "Their coat was the same color as Ivy's.", ok: l => l.coat === 'red' }],
+      { text: "Their bandana was the same color as Ivy's.", ok: l => l.bandana === 'red' }],
     suspects: [
       { name: 'Uma', look: look(true, false, 'green') }, { name: 'Max', look: look(false, true, 'red') },
       { name: 'Bea', look: look(true, true, 'red') }, { name: 'Gus', look: look(false, false, 'green') },
@@ -80,12 +80,12 @@ export const puzzles = [
   { style: 'faces', title: 'Who stole the garden gnome?', answer: 'Theo', setup: 'Two neighbors saw the thief.',
     clues: [
       { text: 'The thief wore a hat or glasses, but not both.', ok: l => l.hat !== l.glasses },
-      { text: "The thief's coat was a different color from Gus's.", ok: l => l.coat !== 'blue' }],
+      { text: "The thief's bandana was a different color from Gus's.", ok: l => l.bandana !== 'blue' }],
     suspects: [
       { name: 'Uma', look: look(true, true, 'red') }, { name: 'Max', look: look(true, false, 'blue') },
       { name: 'Bea', look: look(false, true, 'blue') }, { name: 'Gus', look: look(true, true, 'blue') },
       { name: 'Ivy', look: look(false, false, 'red') }, { name: 'Theo', look: look(true, false, 'red') }],
-    why: "Only Max, Bea and Theo wore just one of the two, and only Theo's coat isn't blue." },
+    why: "Only Max, Bea and Theo wore just one of the two, and only Theo's bandana isn't blue." },
 
   { style: 'timeline', title: 'Who ate the birthday cake?', answer: 'Max',
     setup: 'It took 10 minutes alone in the kitchen. The bars show who was there, and when.', clues: [],

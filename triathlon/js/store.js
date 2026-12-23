@@ -21,6 +21,9 @@ export function createStore(prefix) {
       const h = get(`${prefix}.history`) || {};
       if (!h[result.day]) { h[result.day] = result; set(`${prefix}.history`, h); }
     },
+    // The initials this player last put on a leaderboard.
+    initials: () => get(`${prefix}.initials`),
+    saveInitials(v) { set(`${prefix}.initials`, v); },
     clearRun(day) {
       const k = this.runKey(day), h = get(`${prefix}.history`) || {};
       delete memory[k]; delete h[day];
