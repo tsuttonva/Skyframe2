@@ -28,7 +28,7 @@ export function leaderboard({ api, run, last, saveLast, onData }) {
         el('button', { onclick: refresh }, 'Try again'));
       return;
     }
-    if (data) draw(data);
+    if (data) draw(data, data.full ? "This internet connection has sent too many times today, so this one isn't on the board." : '');
   }
 
   function draw(d, note) {

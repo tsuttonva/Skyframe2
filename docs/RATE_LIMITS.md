@@ -394,3 +394,11 @@ Free plan, checked December 2026
 same account, so its `/api/*` calls share the account's daily Workers
 request allowance. Its pages and pictures are static assets and don't run
 the Worker.
+
+The game also uses Workers rate limiting bindings (`[[ratelimits]]` in
+`triathlon/wrangler.toml`): the period can only be 10 or 60 seconds, counts
+are kept per Cloudflare location, and they are approximate, so some extra
+requests get through. Bindings with the same `namespace_id` share counts
+across the whole account; the game uses 4101 and 4102. Needs wrangler 4.36+.
+Refused requests still count toward the daily Workers allowance.
+[Rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)

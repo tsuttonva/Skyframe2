@@ -15,3 +15,14 @@ class_name = "Board"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Board"]
+
+# Per internet connection, per minute: leaderboard calls, then password tries at /admin.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "4101"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "ADMIN_LIMIT"
+namespace_id = "4102"
+simple = { limit = 20, period = 60 }

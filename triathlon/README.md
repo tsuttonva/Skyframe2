@@ -71,9 +71,15 @@ the leaderboard hides itself and the rest of the game works as usual.
   phone left open can't distort them.
 - Each day is its own board, by puzzle number. Changing the games starts a new
   board, so different races are never compared. `#test` runs have separate boards.
-- Stored per run: a random id, seconds per game, and initials. Nothing else.
+- Stored per run: a random id, seconds per game, and initials. Separately, a count
+  of runs per internet connection, under a scrambled address, for the limit below.
+- Limits: 60 calls a minute and 50 runs a day per connection (`server/rules.js`,
+  `wrangler.toml`). Someone with many connections can still get past them.
+- `/admin` lists a day's runs and removes or restores them. It needs a password:
+  in Cloudflare, open the Worker, Settings, Variables and Secrets, and add a
+  **Secret** named `ADMIN_KEY`, 12 characters or more. Deploys keep it.
 - **Times come from the browser, so they can be faked.** Fine among friends.
-  Before a public launch, time the runs on the server and limit submissions.
+  Before promoting it widely, have the server time runs and hold the puzzles.
 - Cloudflare's free plan allows 100,000 requests, 5 million rows read and
   100,000 rows written a day (checked December 2026). Each results view reads
   that day's runs a few times over, so past roughly a thousand players a day,
