@@ -11,7 +11,9 @@ folder can move to its own repo and domain as is.
     npx wrangler dev            # the game with its leaderboard, at localhost:8787
     npm test                    # proves every puzzle has exactly one answer
 
-Add `#test` to the address for tester tools: jump to any puzzle and replay it.
+Send testers to `/test`, which opens `#test`: pick any practice puzzle, replay it
+and choose the games. No account needed. They play each game's `practice.js` set,
+never the daily puzzles in `puzzles.js`.
 Test runs are stored apart from real ones.
 
 ## Layout
@@ -21,7 +23,8 @@ Test runs are stored apart from real ones.
 - `js/store.js`: the only code that touches saved data
 - `js/board.js`: the leaderboard, initials and averages on the results page
 - `server/`: the Worker. `rules.js` decides what it accepts
-- `js/share.js`, `js/time.js`, `js/cast.js`, `js/dom.js`: helpers
+- `js/dogs.js`: draws the 15 dogs and picks the day's pack
+- `js/share.js`, `js/time.js`, `js/dom.js`: helpers
 - `games/<id>/`: one folder per game, with its code, styles and puzzles. Games never import each other
 
 ## Swapping a game
@@ -34,7 +37,7 @@ export default {
   name: 'The Anagram', short: 'Anagram', color: '#7a1f5c',   // white text sits on color
   css: new URL('./anagram.css', import.meta.url).href,
   rules: ['Shown before the clock starts.'],
-  pick: day => puzzle,          // day 1, 2, 3... Must give everyone the same puzzle
+  pick: (day, testing) => puzzle, // day 1, 2, 3... Must give everyone the same puzzle
   mount(root, puzzle, ctx) {},  // draw into root
   solution(root, puzzle) {},    // draw the answers for the results page
 };
@@ -78,7 +81,9 @@ the leaderboard hides itself and the rest of the game works as usual.
 
 ## Good to know
 
-- There are 14 days of puzzles, then they repeat. `#1` is the date in `config.js`.
+- There are 14 daily puzzles, then they repeat: from the December 24, 2026 launch,
+  **new ones are needed by January 7, 2027**. `#1` is the date in `config.js`;
+  before it, players see a countdown.
 - One run per browser per day. Private windows and other browsers get round it,
   and answers can be read in the source. Fixing either needs a server.
 - Changing the games partway through a day leaves finished players' results alone.

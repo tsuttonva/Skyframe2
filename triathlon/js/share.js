@@ -2,9 +2,9 @@ import { clock } from './time.js';
 
 const icons = { default: '🔹', grid: '🔲', lineup: '📅', whodunit: '🔍', crossword: '✏️' };
 
-export function shareText(config, result, url) {
+export function shareText(config, result, url, testing) {
   return [
-    `${config.name} #${result.day}`,
+    `🐾 ${config.name} ${testing ? 'practice ' : ''}#${result.day}`,
     `🏁 ${clock(result.totalMs)}`,
     ...result.legs.map(l => `${icons[l.id] || icons.default} ${l.name} ${clock(l.ms)} ${l.penaltyMs ? '❌' : '✅'}`),
     'Can you beat me?', url,

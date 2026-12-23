@@ -1,14 +1,19 @@
 // Proves every puzzle is well formed and has exactly one answer. Run: npm test
 import assert from 'node:assert/strict';
-import { puzzles as grids } from '../games/grid/puzzles.js';
-import { puzzles as lineups } from '../games/lineup/puzzles.js';
+import { puzzles as dailyGrids } from '../games/grid/puzzles.js';
+import { puzzles as testGrids } from '../games/grid/practice.js';
+import { puzzles as dailyLineups } from '../games/lineup/puzzles.js';
+import { puzzles as testLineups } from '../games/lineup/practice.js';
 import { puzzles as crimes } from '../games/whodunit/puzzles.js';
-import { puzzles as crosswords } from '../games/crossword/puzzles.js';
+import { puzzles as dailyCrosswords } from '../games/crossword/puzzles.js';
+import { puzzles as testCrosswords } from '../games/crossword/practice.js';
 import { layout } from '../games/crossword/game.js';
 import { dayNumber, clock, legMs } from '../js/time.js';
 import { readFinish, readInitials } from '../server/rules.js';
+import { pack, allBreeds } from '../js/dogs.js';
 import { stats } from '../js/store.js';
 
+const grids = [...dailyGrids, ...testGrids], lineups = [...dailyLineups, ...testLineups], crosswords = [...dailyCrosswords, ...testCrosswords];
 const perms = a => (a.length ? a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])) : [[]]);
 const same = (a, b, m) => assert.deepEqual([...a].sort(), [...b].sort(), m);
 const open = [2, 3, 4, 6, 7, 8];
@@ -60,6 +65,9 @@ for (const p of crosswords) {
   line(rows, cols, (a, b) => `${a},${b}`); line(cols, rows, (a, b) => `${b},${a}`);
   same(runs, words.map(w => w.answer), `${name} stray letters`);
 }
+assert.equal(dayNumber([2026, 12, 24], new Date(2026, 11, 23, 23, 59)), 0);
+for (let d = 1; d < 9; d++) assert.equal(new Set(pack(d, 4)).size, 4);
+assert.equal(new Set([1, 2, 3, 4, 5].flatMap(d => pack(d))).size, allBreeds.length);
 const first = [2026, 12, 22];
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 0, 1)), 1);
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 23, 59)), 1);

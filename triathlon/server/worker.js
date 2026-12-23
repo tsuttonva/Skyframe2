@@ -47,7 +47,7 @@ export default {
     if (request.method !== 'POST') return reply({ error: 'POST only' }, 405);
     let body;
     try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { return reply({ error: 'Bad request' }, 400); }
-    const run = readFinish(body, { games: [...config.legs, ...config.bench], today: dayNumber(config.firstDay) });
+    const run = readFinish(body, { games: [...config.legs, ...config.bench], today: Math.max(1, dayNumber(config.firstDay)) });
     if (!run) return reply({ error: 'Bad request' }, 400);
     const board = env.BOARD.get(env.BOARD.idFromName(run.board));
     if (path === '/api/finish') return reply(await board.finish(run));

@@ -3,7 +3,7 @@ import { el, svg } from './dom.js';
 import { dayNumber, msToMidnight, clock, legMs } from './time.js';
 import { createStore, stats } from './store.js';
 import { shareText, shareResult, sharePicture, drawCard, copy } from './share.js';
-import { face } from './cast.js';
+import { dog, breedName, pack } from './dogs.js';
 import { leaderboard, seconds } from './board.js';
 
 const app = document.getElementById('app');
@@ -28,7 +28,8 @@ let store, day, ticker;
 async function open(d) {
   store = createStore(config.storagePrefix + (testing ? '.test' : ''));
   if (testing && d) chosen.set('day', d);
-  day = d || (testing && chosen.get('day')) || dayNumber(config.firstDay);
+  day = d || (testing ? chosen.get('day') || 1 : dayNumber(config.firstDay));
+  if (day < 1) return soon();
   // If the line-up changed today, players who already ran the old one keep their result.
   const ran = Object.keys(store.run(day).legs);
   if (!testing) games = await load(ran.length >= config.legs.length ? ran : config.legs);
@@ -58,21 +59,40 @@ function show(color, ...kids) {
   scrollTo(0, 0);
 }
 
+function soon() {
+  const left = el('b');
+  show('', el('main.home', null,
+    el('header', null, el('h1', null, config.name), el('p', null, 'Three quick puzzles, one clock, a new race every day.')),
+    dogs([null, null, null]),
+    el('div.cta', null, el('p', null, 'The first race starts in ', left), packLine(3))));
+  const tick = () => { left.textContent = clock(msToMidnight() - dayNumber(config.firstDay) * 864e5); if (dayNumber(config.firstDay) > 0) open(); };
+  tick(); ticker = setInterval(tick, 1000);
+}
+
+// The day's dogs on the podium. steps: games, or nulls before launch.
+function dogs(steps) {
+  const order = steps.length === 3 ? [1, 0, 2] : steps.map((_, i) => i); // tallest step in the middle
+  const today = pack(Math.max(1, day), steps.length), colors = ['red', 'yellow', 'green', 'blue'];
+  return el('figure', null, el('div.podium', { 'aria-hidden': 'true' }, order.map(i => el('div.step', { style: `--c:${steps[i] ? steps[i].color : ['#2447d8', '#c5311a', '#7b2468'][i]};--h:${[116, 84, 60, 40][i] || 40}` },
+      svg(dog(today[i], { bandana: colors[i % 4] })), el('b', null, String(i + 1)), el('span', null, steps[i] ? steps[i].short : '')))));
+}
+const packLine = n => { // left to right, as they stand
+  const d = pack(Math.max(1, day), n).map(breedName);
+  return el('p.small', null, `Today's pack: ${(n === 3 ? [d[1], d[0], d[2]] : d).join(', ')}`);
+};
+
 function home() {
   const s = stats(store.history(), day);
-  const order = games.length === 3 ? [1, 0, 2] : games.map((_, i) => i); // tallest step in the middle
-  const who = ['Uma', 'Gus', 'Ivy', 'Max'];
-  const looks = [{ hat: true, coat: 'red' }, { glasses: true, coat: 'yellow' }, { coat: 'green' }, { coat: 'blue' }];
   show('',
     el('main.home', null,
       el('header', null,
         el('h1', null, config.name),
         el('p', null, `${games.length} quick ${games.length === 1 ? 'puzzle' : 'puzzles'}, one clock. Fastest time wins the day.`)),
-      el('div.podium', { 'aria-hidden': 'true' }, order.map((g, i) => el('div.step', { style: `--c:${games[g].color};--h:${[116, 84, 60, 40][g] || 40}` },
-        svg(face(who[g % 4], looks[g % 4])), el('b', null, String(g + 1)), el('span', null, games[g].short)))),
+      dogs(games),
       el('div.cta', null,
-        el('button.big', { id: 'start', onclick: () => intro(0) }, `Play puzzle ${day}`),
-        el('p', null, s.played ? `Streak ${s.streak} · Best time ${clock(s.best)}` : 'You get one run a day, so make it count.')),
+        el('button.big', { id: 'start', onclick: () => intro(0) }, `Play ${testing ? 'practice puzzle' : 'puzzle'} ${day}`),
+        el('p', null, testing ? 'Practice as often as you like. These never count.' : s.played ? `Streak ${s.streak} · Best time ${clock(s.best)}` : 'You get one run a day, so make it count.'),
+        packLine(games.length)),
       testTools()));
 }
 
@@ -109,7 +129,7 @@ function play(i) {
       el('span', null, `${i + 1}/${games.length} ${g.name}`), el('div', null, flash, time)),
     el('main.play', null, root, after));
   // Everything a game is allowed to know about the outside world:
-  g.mount(root, g.pick(day), {
+  g.mount(root, g.pick(day, testing), {
     state: leg.state,
     save(state) { if (!leg.end) { leg.state = state; store.saveRun(run); } },
     penalty(seconds) {
@@ -143,7 +163,7 @@ function pageUrl() {
 
 function results(run) {
   const r = resultOf(run), s = stats(store.history(), day);
-  const text = shareText(config, r, pageUrl());
+  const text = shareText(config, r, pageUrl(), testing);
   const note = el('p.note', { 'aria-live': 'polite' }), next = el('b'), pic = el('div.pic');
   const say = m => { note.textContent = m; };
   const share = async () => {
@@ -172,7 +192,7 @@ function results(run) {
     },
   });
   show('', el('main.results', null,
-    el('header', null, el('p', null, `${config.name} #${day}`), el('h1.total', null, clock(r.totalMs)), verdict),
+    el('header', null, svg(dog(pack(day)[0], { bandana: 'red' })), el('p', null, `${config.name} ${testing ? 'practice ' : ''}#${day}`), el('h1.total', null, clock(r.totalMs)), verdict),
     board,
     el('ol.legs', null, r.legs.map((l, i) => el('li', { style: `--c:${games[i].color}` },
       el('span', null, l.name, l.penaltyMs ? el('small', null, `includes ${l.penaltyMs / 1000}s penalty`) : el('small', null, 'no penalties'), avg[l.id]),
@@ -185,7 +205,7 @@ function results(run) {
     el('p.stats', null, `Streak ${s.streak} · Best time ${s.best ? clock(s.best) : clock(r.totalMs)} · Played ${s.played}`),
     el('p.stats', null, 'Next puzzle in ', next),
     el('details', null, el('summary', null, 'See the answers'),
-      games.map(g => { const box = el('div'); g.solution(box, g.pick(day)); return el('section.answer', null, el('h2', null, g.name), box); })),
+      games.map(g => { const box = el('div'); g.solution(box, g.pick(day, testing)); return el('section.answer', null, el('h2', null, g.name), box); })),
     testTools()));
   const tick = () => { next.textContent = clock(msToMidnight()); };
   tick(); ticker = setInterval(tick, 1000);
@@ -210,7 +230,7 @@ function testTools() {
 
 // A phone tab can stay open for days: move on to the new puzzle, but never mid-race.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || testing || day === dayNumber(config.firstDay)) return;
+  if (document.hidden || testing || day === dayNumber(config.firstDay) || day < 1) return;
   const run = store.run(day);
   if (!Object.keys(run.legs).length || finished(run)) open();
 });
