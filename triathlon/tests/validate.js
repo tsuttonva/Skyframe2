@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { puzzles as grids } from '../games/grid/puzzles.js';
 import { puzzles as lineups } from '../games/lineup/puzzles.js';
 import { puzzles as crimes } from '../games/whodunit/puzzles.js';
+import { puzzles as crosswords } from '../games/crossword/puzzles.js';
+import { layout } from '../games/crossword/game.js';
 import { dayNumber, clock, legMs } from '../js/time.js';
 import { stats } from '../js/store.js';
 
@@ -40,6 +42,23 @@ for (const w of crimes) {
   }).map(s => s.name);
   assert.deepEqual(found, [w.answer], w.title);
 }
+const used = new Set();
+for (const p of crosswords) {
+  const { words, right, rows, cols } = layout(p), name = p.map(w => w[0]).join(' ');
+  assert.equal(words.length, 4, name);
+  assert(rows <= 6 && cols <= 7, `${name} fits a phone`);
+  for (const w of words) {
+    assert(!used.has(w.answer), `${w.answer} used twice`); used.add(w.answer);
+    assert(!w.clue.toUpperCase().includes(w.answer), `${w.answer} is in its own clue`);
+    w.cells.forEach((k, i) => assert.equal(right[k], w.answer[i], `${name} letters clash`));
+    const others = words.filter(o => o.across !== w.across);
+    assert(others.length === 2 && others.every(o => o.cells.some(k => w.cells.includes(k))), `${name} all linked`);
+  }
+  // No stray words: every run of two or more letters must be one of the four.
+  const runs = [], line = (n, m, k) => { for (let a = 0; a < n; a++) { let r = ''; for (let b = 0; b <= m; b++) { const l = right[k(a, b)]; if (l) r += l; else { if (r.length > 1) runs.push(r); r = ''; } } } };
+  line(rows, cols, (a, b) => `${a},${b}`); line(cols, rows, (a, b) => `${b},${a}`);
+  same(runs, words.map(w => w.answer), `${name} stray letters`);
+}
 const first = [2026, 12, 22];
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 0, 1)), 1);
 assert.equal(dayNumber(first, new Date(2026, 11, 22, 23, 59)), 1);
@@ -49,4 +68,4 @@ assert.equal(legMs({ start: 0, end: 61900, penalty: 10000 }), 71000);
 const h = Object.fromEntries([1, 2, 4, 7, 8].map(d => [d, { totalMs: d * 1000 }]));
 assert.equal(stats(h, 8).streak, 2); // two missed days end it
 assert.equal(stats({ 1: h[1], 2: h[2], 4: h[4] }, 5).streak, 3); // one is forgiven
-console.log(`OK: ${grids.length} grids, ${lineups.length} lineups, ${crimes.length} whodunits`);
+console.log(`OK: ${grids.length} grids, ${lineups.length} lineups, ${crimes.length} whodunits, ${crosswords.length} crosswords`);

@@ -7,4 +7,6 @@ export const config = {
   publicUrl: '',
   // The legs, in race order. Names are folders in /games. Swap one here.
   legs: ['grid', 'lineup', 'whodunit'],
+  // Built but not in the daily race. Tester tools (#test) can add them to a run.
+  bench: ['crossword'],
 };

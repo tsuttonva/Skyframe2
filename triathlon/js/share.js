@@ -1,6 +1,6 @@
 import { clock } from './time.js';
 
-const icons = { default: '🔹', grid: '🔲', lineup: '📅', whodunit: '🔍' };
+const icons = { default: '🔹', grid: '🔲', lineup: '📅', whodunit: '🔍', crossword: '✏️' };
 
 export function shareText(config, result, url) {
   return [

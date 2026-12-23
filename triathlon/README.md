@@ -23,13 +23,13 @@ Test runs are stored apart from real ones.
 
 ## Swapping a game
 
-1. Make `games/crossword/game.js` with a default export:
+1. Make `games/anagram/game.js` with a default export:
 
 ```js
 export default {
-  id: 'crossword',              // same as the folder; styles go under .game.crossword
-  name: 'The Mini', short: 'Mini', color: '#7a1f5c',   // white text sits on color
-  css: new URL('./crossword.css', import.meta.url).href,
+  id: 'anagram',                // same as the folder; styles go under .game.anagram
+  name: 'The Anagram', short: 'Anagram', color: '#7a1f5c',   // white text sits on color
+  css: new URL('./anagram.css', import.meta.url).href,
   rules: ['Shown before the clock starts.'],
   pick: day => puzzle,          // day 1, 2, 3... Must give everyone the same puzzle
   mount(root, puzzle, ctx) {},  // draw into root
@@ -37,12 +37,16 @@ export default {
 };
 ```
 
-2. In `js/config.js`, change `'whodunit'` to `'crossword'` in `legs`.
+2. In `js/config.js`, change `'whodunit'` to `'anagram'` in `legs`.
 3. Add its puzzles to `tests/validate.js`.
 
 `ctx` is all a game sees of the outside: `ctx.state` (what it last saved, or
 null), `ctx.save(state)` (plain JSON, call after every move so a reload resumes),
 `ctx.penalty(seconds)` and `ctx.done()`.
+
+The Crossword is built but benched: it is listed under `bench` in `js/config.js`,
+and the `#test` tools can add it to a run. Move it to `legs` to make it part of
+the daily race.
 
 To retire one style of mystery, remove it from `styles` in `games/whodunit/game.js`.
 
